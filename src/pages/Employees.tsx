@@ -1,0 +1,300 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { UserPlus, Search, Shield, User } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const Employees = () => {
+  const { toast } = useToast();
+  const [searchCpf, setSearchCpf] = useState("");
+  const [formData, setFormData] = useState({
+    nome: "",
+    cpf: "",
+    cargo: "",
+    setor: "",
+    dataAdmissao: "",
+  });
+
+  // Mock data - em produção viria de um backend
+  const employeesData = [
+    {
+      id: 1,
+      nome: "João Silva",
+      cpf: "123.456.789-00",
+      cargo: "Operador de Máquinas",
+      setor: "Produção",
+      epis: [
+        { tipo: "Capacete de Segurança", ca: "12345", validade: "2025-12-31" },
+        { tipo: "Luvas de Proteção", ca: "67890", validade: "2025-08-15" },
+      ],
+    },
+    {
+      id: 2,
+      nome: "Maria Santos",
+      cpf: "987.654.321-00",
+      cargo: "Técnica de Segurança",
+      setor: "Segurança do Trabalho",
+      epis: [
+        { tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
+        { tipo: "Protetor Auricular", ca: "98765", validade: "2026-03-10" },
+      ],
+    },
+  ];
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast({
+      title: "Funcionário cadastrado!",
+      description: "Funcionário registrado com sucesso no sistema.",
+    });
+    setFormData({
+      nome: "",
+      cpf: "",
+      cargo: "",
+      setor: "",
+      dataAdmissao: "",
+    });
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSearch = () => {
+    if (!searchCpf) {
+      toast({
+        title: "CPF necessário",
+        description: "Digite um CPF para realizar a busca.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: "Buscando funcionário...",
+      description: `Pesquisando CPF: ${searchCpf}`,
+    });
+  };
+
+  const filteredEmployees = employeesData.filter((emp) =>
+    emp.cpf.replace(/\D/g, "").includes(searchCpf.replace(/\D/g, ""))
+  );
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+
+      <main className="flex-1 py-12 bg-muted/30">
+        <div className="container max-w-6xl">
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold mb-2">Gestão de Funcionários</h1>
+            <p className="text-muted-foreground">
+              Cadastre e consulte funcionários e seus EPIs
+            </p>
+          </div>
+
+          <Tabs defaultValue="consulta" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-8">
+              <TabsTrigger value="consulta" className="flex items-center gap-2">
+                <Search className="w-4 h-4" />
+                Consultar Funcionários
+              </TabsTrigger>
+              <TabsTrigger value="cadastro" className="flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                Cadastrar Funcionário
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="consulta">
+              <Card className="shadow-elevated mb-6">
+                <CardHeader>
+                  <CardTitle>Buscar por CPF</CardTitle>
+                  <CardDescription>
+                    Digite o CPF do funcionário para visualizar seus dados e EPIs
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1 relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="000.000.000-00"
+                        value={searchCpf}
+                        onChange={(e) => setSearchCpf(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Button onClick={handleSearch}>Buscar</Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="grid gap-6">
+                {filteredEmployees.map((employee) => (
+                  <Card key={employee.id} className="shadow-card">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                            <User className="w-6 h-6 text-primary" />
+                          </div>
+                          <div>
+                            <CardTitle className="text-xl">{employee.nome}</CardTitle>
+                            <CardDescription>CPF: {employee.cpf}</CardDescription>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                          <Label className="text-muted-foreground text-sm">Cargo</Label>
+                          <p className="text-lg font-semibold">{employee.cargo}</p>
+                        </div>
+                        <div>
+                          <Label className="text-muted-foreground text-sm">Setor</Label>
+                          <p className="text-lg font-semibold">{employee.setor}</p>
+                        </div>
+                      </div>
+
+                      <div className="border-t pt-4">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Shield className="w-5 h-5 text-primary" />
+                          <h3 className="font-semibold">EPIs em uso</h3>
+                        </div>
+                        <div className="grid gap-3">
+                          {employee.epis.map((epi, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                            >
+                              <div>
+                                <p className="font-medium">{epi.tipo}</p>
+                                <p className="text-sm text-muted-foreground">CA: {epi.ca}</p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm text-muted-foreground">Validade</p>
+                                <p className="text-sm font-medium">
+                                  {new Date(epi.validade).toLocaleDateString("pt-BR")}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+
+                {searchCpf && filteredEmployees.length === 0 && (
+                  <Card className="shadow-card">
+                    <CardContent className="py-12 text-center">
+                      <User className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <p className="text-muted-foreground">
+                        Nenhum funcionário encontrado com este CPF.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="cadastro">
+              <Card className="shadow-elevated">
+                <CardHeader>
+                  <CardTitle className="text-2xl">Cadastrar Novo Funcionário</CardTitle>
+                  <CardDescription>
+                    Preencha os dados do funcionário para cadastro no sistema
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="nome">Nome Completo *</Label>
+                        <Input
+                          id="nome"
+                          name="nome"
+                          placeholder="Digite o nome completo"
+                          value={formData.nome}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="cpf">CPF *</Label>
+                        <Input
+                          id="cpf"
+                          name="cpf"
+                          placeholder="000.000.000-00"
+                          value={formData.cpf}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="dataAdmissao">Data de Admissão *</Label>
+                        <Input
+                          id="dataAdmissao"
+                          name="dataAdmissao"
+                          type="date"
+                          value={formData.dataAdmissao}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="cargo">Cargo *</Label>
+                        <Input
+                          id="cargo"
+                          name="cargo"
+                          placeholder="Ex: Operador, Técnico..."
+                          value={formData.cargo}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="setor">Setor *</Label>
+                        <Input
+                          id="setor"
+                          name="setor"
+                          placeholder="Ex: Produção, Manutenção..."
+                          value={formData.setor}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                      <Button type="submit" className="flex-1">
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Cadastrar Funcionário
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Employees;

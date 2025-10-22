@@ -30,20 +30,20 @@ const Header = () => {
             Início
           </Link>
           <Link
-            to="/epi-register"
+            to="/epi-consulta"
             className={`text-sm font-medium transition-colors hover:text-primary ${
-              isActive("/epi-register") ? "text-primary" : "text-muted-foreground"
+              isActive("/epi-consulta") ? "text-primary" : "text-muted-foreground"
             }`}
           >
-            Registro de EPI
+            Consulta de EPI
           </Link>
           <Link
-            to="/stock"
+            to="/employees"
             className={`text-sm font-medium transition-colors hover:text-primary ${
-              isActive("/stock") ? "text-primary" : "text-muted-foreground"
+              isActive("/employees") ? "text-primary" : "text-muted-foreground"
             }`}
           >
-            Estoque
+            Funcionários
           </Link>
           <Link to="/register">
             <Button variant="outline" size="sm">
@@ -75,22 +75,22 @@ const Header = () => {
               Início
             </Link>
             <Link
-              to="/epi-register"
+              to="/epi-consulta"
               className={`text-sm font-medium ${
-                isActive("/epi-register") ? "text-primary" : "text-muted-foreground"
+                isActive("/epi-consulta") ? "text-primary" : "text-muted-foreground"
               }`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Registro de EPI
+              Consulta de EPI
             </Link>
             <Link
-              to="/stock"
+              to="/employees"
               className={`text-sm font-medium ${
-                isActive("/stock") ? "text-primary" : "text-muted-foreground"
+                isActive("/employees") ? "text-primary" : "text-muted-foreground"
               }`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Estoque
+              Funcionários
             </Link>
             <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
               <Button variant="outline" size="sm" className="w-full">
