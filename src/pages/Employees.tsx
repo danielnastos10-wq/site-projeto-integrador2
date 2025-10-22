@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { UserPlus, Search, Shield, User } from "lucide-react";
@@ -19,6 +20,14 @@ const Employees = () => {
     setor: "",
     dataAdmissao: "",
   });
+  const [selectedEpis, setSelectedEpis] = useState<string[]>([]);
+
+  // EPIs disponíveis no sistema
+  const episDisponiveis = [
+    { id: "1", tipo: "Capacete de Segurança", ca: "12345", validade: "2025-12-31" },
+    { id: "2", tipo: "Luvas de Proteção", ca: "67890", validade: "2025-08-15" },
+    { id: "3", tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
+  ];
 
   // Mock data - em produção viria de um backend
   const employeesData = [
@@ -50,7 +59,7 @@ const Employees = () => {
     e.preventDefault();
     toast({
       title: "Funcionário cadastrado!",
-      description: "Funcionário registrado com sucesso no sistema.",
+      description: `Funcionário registrado com ${selectedEpis.length} EPI(s) atribuído(s).`,
     });
     setFormData({
       nome: "",
@@ -59,6 +68,15 @@ const Employees = () => {
       setor: "",
       dataAdmissao: "",
     });
+    setSelectedEpis([]);
+  };
+
+  const handleEpiToggle = (epiId: string) => {
+    setSelectedEpis((prev) =>
+      prev.includes(epiId)
+        ? prev.filter((id) => id !== epiId)
+        : [...prev, epiId]
+    );
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -275,6 +293,46 @@ const Employees = () => {
                           onChange={handleChange}
                           required
                         />
+                      </div>
+                    </div>
+
+                    <div className="space-y-4 border-t pt-6">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Shield className="w-5 h-5 text-primary" />
+                        <Label className="text-base font-semibold">Atribuir EPIs</Label>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Selecione os EPIs que serão fornecidos ao funcionário
+                      </p>
+                      <div className="grid gap-3">
+                        {episDisponiveis.map((epi) => (
+                          <div
+                            key={epi.id}
+                            className="flex items-start gap-3 p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                          >
+                            <Checkbox
+                              id={`epi-${epi.id}`}
+                              checked={selectedEpis.includes(epi.id)}
+                              onCheckedChange={() => handleEpiToggle(epi.id)}
+                              className="mt-1"
+                            />
+                            <div className="flex-1">
+                              <Label
+                                htmlFor={`epi-${epi.id}`}
+                                className="font-medium cursor-pointer"
+                              >
+                                {epi.tipo}
+                              </Label>
+                              <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+                                <span>CA: {epi.ca}</span>
+                                <span>•</span>
+                                <span>
+                                  Validade: {new Date(epi.validade).toLocaleDateString("pt-BR")}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
 

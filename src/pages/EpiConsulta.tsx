@@ -32,7 +32,6 @@ const EpiConsulta = () => {
       fabricante: "SafetyPro",
       validade: "2025-12-31",
       modoUtilizacao: "Usar durante todo o período de trabalho em áreas de risco de impacto.",
-      quantidadeEstoque: 45,
     },
     {
       id: 2,
@@ -41,7 +40,6 @@ const EpiConsulta = () => {
       fabricante: "ProtectHands",
       validade: "2025-08-15",
       modoUtilizacao: "Utilizar ao manusear materiais cortantes ou quentes.",
-      quantidadeEstoque: 12,
     },
     {
       id: 3,
@@ -50,7 +48,6 @@ const EpiConsulta = () => {
       fabricante: "VisionSafe",
       validade: "2025-06-20",
       modoUtilizacao: "Usar em ambientes com risco de projeção de partículas.",
-      quantidadeEstoque: 8,
     },
   ];
 
@@ -163,19 +160,13 @@ const EpiConsulta = () => {
                 {filteredEpis.map((epi) => (
                   <Card key={epi.id} className="shadow-card">
                     <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                            <Shield className="w-6 h-6 text-primary" />
-                          </div>
-                          <div>
-                            <CardTitle className="text-xl">{epi.tipo}</CardTitle>
-                            <CardDescription>CA: {epi.ca}</CardDescription>
-                          </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Shield className="w-6 h-6 text-primary" />
                         </div>
-                        <div className="text-right">
-                          <Label className="text-muted-foreground text-sm">Estoque</Label>
-                          <p className="text-2xl font-bold text-primary">{epi.quantidadeEstoque}</p>
+                        <div>
+                          <CardTitle className="text-xl">{epi.tipo}</CardTitle>
+                          <CardDescription>CA: {epi.ca}</CardDescription>
                         </div>
                       </div>
                     </CardHeader>

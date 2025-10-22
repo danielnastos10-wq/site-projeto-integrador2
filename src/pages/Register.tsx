@@ -12,13 +12,10 @@ const Register = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    razaoSocial: "",
-    ramoAtividade: "",
+    nomeEmpresa: "",
     cnpj: "",
-    telefone: "",
     endereco: "",
     email: "",
-    nomeResponsavel: "",
     senha: "",
     confirmarSenha: "",
   });
@@ -74,29 +71,18 @@ const Register = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="nomeEmpresa">Nome da Empresa *</Label>
+                  <Input
+                    id="nomeEmpresa"
+                    name="nomeEmpresa"
+                    value={formData.nomeEmpresa}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="razaoSocial">Razão Social *</Label>
-                    <Input
-                      id="razaoSocial"
-                      name="razaoSocial"
-                      value={formData.razaoSocial}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="ramoAtividade">Ramo de Atividade *</Label>
-                    <Input
-                      id="ramoAtividade"
-                      name="ramoAtividade"
-                      value={formData.ramoAtividade}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
                   <div className="space-y-2">
                     <Label htmlFor="cnpj">CNPJ *</Label>
                     <Input
@@ -110,12 +96,12 @@ const Register = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="telefone">Telefone *</Label>
+                    <Label htmlFor="email">E-mail *</Label>
                     <Input
-                      id="telefone"
-                      name="telefone"
-                      placeholder="(00) 0000-0000"
-                      value={formData.telefone}
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
                       onChange={handleChange}
                       required
                     />
@@ -133,30 +119,7 @@ const Register = () => {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="nomeResponsavel">Nome do Responsável *</Label>
-                  <Input
-                    id="nomeResponsavel"
-                    name="nomeResponsavel"
-                    value={formData.nomeResponsavel}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">E-mail *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
                   <div className="space-y-2">
                     <Label htmlFor="senha">Senha *</Label>
                     <Input
@@ -169,7 +132,7 @@ const Register = () => {
                     />
                   </div>
 
-                  <div className="space-y-2 md:col-span-2">
+                  <div className="space-y-2">
                     <Label htmlFor="confirmarSenha">Confirmar Senha *</Label>
                     <Input
                       id="confirmarSenha"
