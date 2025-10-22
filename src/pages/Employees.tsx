@@ -5,9 +5,12 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { UserPlus, Search, Shield, User } from "lucide-react";
+import { UserPlus, Search, Shield, User, AlertTriangle, RefreshCw, History } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const Employees = () => {
@@ -21,13 +24,32 @@ const Employees = () => {
     dataAdmissao: "",
   });
   const [selectedEpis, setSelectedEpis] = useState<string[]>([]);
+  const [selectedEmployeeForSwap, setSelectedEmployeeForSwap] = useState<number | null>(null);
+  const [epiToSwap, setEpiToSwap] = useState<string>("");
+  const [newEpiId, setNewEpiId] = useState<string>("");
 
   // EPIs disponíveis no sistema
   const episDisponiveis = [
     { id: "1", tipo: "Capacete de Segurança", ca: "12345", validade: "2025-12-31" },
     { id: "2", tipo: "Luvas de Proteção", ca: "67890", validade: "2025-08-15" },
     { id: "3", tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
+    { id: "4", tipo: "Protetor Auricular", ca: "98765", validade: "2026-03-10" },
   ];
+
+  // Função para verificar se o EPI está próximo do vencimento (30 dias)
+  const isEpiNearExpiry = (validade: string) => {
+    const dataValidade = new Date(validade);
+    const hoje = new Date();
+    const diffTime = dataValidade.getTime() - hoje.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 30 && diffDays >= 0;
+  };
+
+  const isEpiExpired = (validade: string) => {
+    const dataValidade = new Date(validade);
+    const hoje = new Date();
+    return dataValidade < hoje;
+  };
 
   // Mock data - em produção viria de um backend
   const employeesData = [
@@ -39,7 +61,11 @@ const Employees = () => {
       setor: "Produção",
       epis: [
         { tipo: "Capacete de Segurança", ca: "12345", validade: "2025-12-31" },
-        { tipo: "Luvas de Proteção", ca: "67890", validade: "2025-08-15" },
+        { tipo: "Luvas de Proteção", ca: "67890", validade: "2025-11-15" },
+      ],
+      historicoEpis: [
+        { tipo: "Luvas de Proteção", ca: "11111", dataEntrega: "2024-06-10", dataDevolucao: "2025-10-20", motivo: "Vencimento" },
+        { tipo: "Capacete de Segurança", ca: "22222", dataEntrega: "2024-01-15", dataDevolucao: "2025-09-10", motivo: "Desgaste" },
       ],
     },
     {
@@ -51,6 +77,9 @@ const Employees = () => {
       epis: [
         { tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
         { tipo: "Protetor Auricular", ca: "98765", validade: "2026-03-10" },
+      ],
+      historicoEpis: [
+        { tipo: "Óculos de Segurança", ca: "33333", dataEntrega: "2024-03-20", dataDevolucao: "2025-05-15", motivo: "Troca preventiva" },
       ],
     },
   ];
@@ -77,6 +106,28 @@ const Employees = () => {
         ? prev.filter((id) => id !== epiId)
         : [...prev, epiId]
     );
+  };
+
+  const handleSwapEpi = () => {
+    if (!newEpiId || !epiToSwap) {
+      toast({
+        title: "Erro",
+        description: "Selecione um EPI para substituir.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const novoEpi = episDisponiveis.find(e => e.id === newEpiId);
+    
+    toast({
+      title: "EPI trocado com sucesso!",
+      description: `${epiToSwap} foi substituído por ${novoEpi?.tipo}.`,
+    });
+
+    setSelectedEmployeeForSwap(null);
+    setEpiToSwap("");
+    setNewEpiId("");
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -183,28 +234,154 @@ const Employees = () => {
                       </div>
 
                       <div className="border-t pt-4">
-                        <div className="flex items-center gap-2 mb-4">
-                          <Shield className="w-5 h-5 text-primary" />
-                          <h3 className="font-semibold">EPIs em uso</h3>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex items-center gap-2">
+                            <Shield className="w-5 h-5 text-primary" />
+                            <h3 className="font-semibold">EPIs em uso</h3>
+                          </div>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => setSelectedEmployeeForSwap(employee.id)}
+                              >
+                                <RefreshCw className="w-4 h-4 mr-2" />
+                                Trocar EPI
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Trocar EPI do Funcionário</DialogTitle>
+                                <DialogDescription>
+                                  Selecione o EPI atual e o novo EPI para realizar a troca
+                                </DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-4">
+                                <div className="space-y-2">
+                                  <Label>EPI Atual</Label>
+                                  <Select value={epiToSwap} onValueChange={setEpiToSwap}>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Selecione o EPI a trocar" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {employee.epis.map((epi, idx) => (
+                                        <SelectItem key={idx} value={epi.tipo}>
+                                          {epi.tipo} - CA: {epi.ca}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label>Novo EPI</Label>
+                                  <Select value={newEpiId} onValueChange={setNewEpiId}>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Selecione o novo EPI" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {episDisponiveis.map((epi) => (
+                                        <SelectItem key={epi.id} value={epi.id}>
+                                          {epi.tipo} - CA: {epi.ca}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <Button onClick={handleSwapEpi} className="w-full">
+                                  Confirmar Troca
+                                </Button>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
                         </div>
                         <div className="grid gap-3">
-                          {employee.epis.map((epi, index) => (
-                            <div
-                              key={index}
-                              className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
-                            >
-                              <div>
-                                <p className="font-medium">{epi.tipo}</p>
-                                <p className="text-sm text-muted-foreground">CA: {epi.ca}</p>
+                          {employee.epis.map((epi, index) => {
+                            const nearExpiry = isEpiNearExpiry(epi.validade);
+                            const expired = isEpiExpired(epi.validade);
+                            
+                            return (
+                              <div
+                                key={index}
+                                className={`flex items-center justify-between p-3 rounded-lg ${
+                                  expired 
+                                    ? "bg-destructive/10 border border-destructive" 
+                                    : nearExpiry 
+                                    ? "bg-amber-500/10 border border-amber-500" 
+                                    : "bg-muted/50"
+                                }`}
+                              >
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <p className="font-medium">{epi.tipo}</p>
+                                    {expired && (
+                                      <Badge variant="destructive" className="text-xs">
+                                        <AlertTriangle className="w-3 h-3 mr-1" />
+                                        Vencido
+                                      </Badge>
+                                    )}
+                                    {!expired && nearExpiry && (
+                                      <Badge className="text-xs bg-amber-500 hover:bg-amber-600">
+                                        <AlertTriangle className="w-3 h-3 mr-1" />
+                                        Próximo ao vencimento
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <p className="text-sm text-muted-foreground">CA: {epi.ca}</p>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-sm text-muted-foreground">Validade</p>
+                                  <p className={`text-sm font-medium ${
+                                    expired ? "text-destructive" : nearExpiry ? "text-amber-600" : ""
+                                  }`}>
+                                    {new Date(epi.validade).toLocaleDateString("pt-BR")}
+                                  </p>
+                                </div>
                               </div>
-                              <div className="text-right">
-                                <p className="text-sm text-muted-foreground">Validade</p>
-                                <p className="text-sm font-medium">
-                                  {new Date(epi.validade).toLocaleDateString("pt-BR")}
-                                </p>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Histórico de EPIs */}
+                      <div className="border-t pt-4 mt-4">
+                        <div className="flex items-center gap-2 mb-4">
+                          <History className="w-5 h-5 text-muted-foreground" />
+                          <h3 className="font-semibold">Histórico de EPIs</h3>
+                        </div>
+                        <div className="space-y-2">
+                          {employee.historicoEpis && employee.historicoEpis.length > 0 ? (
+                            employee.historicoEpis.map((historico, idx) => (
+                              <div
+                                key={idx}
+                                className="p-3 rounded-lg bg-muted/30 border"
+                              >
+                                <div className="flex justify-between items-start">
+                                  <div>
+                                    <p className="font-medium text-sm">{historico.tipo}</p>
+                                    <p className="text-xs text-muted-foreground">CA: {historico.ca}</p>
+                                  </div>
+                                  <Badge variant="outline" className="text-xs">
+                                    {historico.motivo}
+                                  </Badge>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 mt-2 text-xs text-muted-foreground">
+                                  <div>
+                                    <span className="font-medium">Entrega:</span>{" "}
+                                    {new Date(historico.dataEntrega).toLocaleDateString("pt-BR")}
+                                  </div>
+                                  <div>
+                                    <span className="font-medium">Devolução:</span>{" "}
+                                    {new Date(historico.dataDevolucao).toLocaleDateString("pt-BR")}
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            ))
+                          ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">
+                              Nenhum histórico de EPI registrado
+                            </p>
+                          )}
                         </div>
                       </div>
                     </CardContent>
