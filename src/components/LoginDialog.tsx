@@ -29,7 +29,7 @@ const LoginDialog = ({ open, onOpenChange }: LoginDialogProps) => {
 
     toast({
       title: "Login realizado!",
-      description: "Bem-vindo ao SafeWork Pro.",
+      description: "Bem-vindo ao Security Pro.",
     });
     
     onOpenChange(false);

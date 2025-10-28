@@ -91,26 +91,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* About Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-8">
-              Sobre Nós
-            </h2>
-            <p className="text-lg text-muted-foreground text-center mb-6">
-              O Security Pro é uma solução completa para gestão de segurança do trabalho, 
-              desenvolvida para facilitar o controle e distribuição de equipamentos de proteção 
-              individual nas empresas.
-            </p>
-            <p className="text-lg text-muted-foreground text-center">
-              Com anos de experiência no setor, oferecemos uma plataforma confiável e eficiente 
-              que ajuda empresas a manterem a conformidade com as normas de segurança.
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Support Section */}
       <section className="py-20 bg-background">
         <div className="container">
