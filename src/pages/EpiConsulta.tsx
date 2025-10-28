@@ -17,6 +17,7 @@ const EpiConsulta = () => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [searchCA, setSearchCA] = useState("");
   const [formData, setFormData] = useState({
+    nomeEPI: "",
     tipoEquipamento: "",
     ca: "",
     modoUtilizacao: "",
@@ -61,6 +62,7 @@ const EpiConsulta = () => {
     });
 
     setFormData({
+      nomeEPI: "",
       tipoEquipamento: "",
       ca: "",
       modoUtilizacao: "",
@@ -225,6 +227,18 @@ const EpiConsulta = () => {
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="nomeEPI">Nome do EPI *</Label>
+                        <Input
+                          id="nomeEPI"
+                          name="nomeEPI"
+                          placeholder="Ex: Capacete 3M modelo X500"
+                          value={formData.nomeEPI}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
                       <div className="space-y-2">
                         <Label htmlFor="tipoEquipamento">Tipo de Equipamento *</Label>
                         <Input
