@@ -18,7 +18,7 @@ const Index = () => {
         <div className="container relative z-10">
           <div className="max-w-3xl mx-auto text-center text-primary-foreground">
             <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in">
-              Gestão de Segurança do Trabalho
+              Sistema de segurança do trabalho
             </h1>
             <p className="text-lg md:text-xl mb-8 opacity-95">
               Controle completo dos equipamentos de proteção individual da sua empresa.
@@ -99,7 +99,7 @@ const Index = () => {
               Sobre Nós
             </h2>
             <p className="text-lg text-muted-foreground text-center mb-6">
-              O SafeWork Pro é uma solução completa para gestão de segurança do trabalho, 
+              O Security Pro é uma solução completa para gestão de segurança do trabalho, 
               desenvolvida para facilitar o controle e distribuição de equipamentos de proteção 
               individual nas empresas.
             </p>
@@ -161,7 +161,7 @@ const Index = () => {
                     </p>
                     <p className="flex items-center justify-center gap-2">
                       <Mail className="w-4 h-4" />
-                      contato@safeworkpro.com.br
+                      contato@securitypro.com.br
                     </p>
                   </div>
                 </CardContent>

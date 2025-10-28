@@ -21,7 +21,6 @@ const Employees = () => {
     cpf: "",
     cargo: "",
     setor: "",
-    dataAdmissao: "",
   });
   const [selectedEpis, setSelectedEpis] = useState<string[]>([]);
   const [selectedEmployeeForSwap, setSelectedEmployeeForSwap] = useState<number | null>(null);
@@ -95,7 +94,6 @@ const Employees = () => {
       cpf: "",
       cargo: "",
       setor: "",
-      dataAdmissao: "",
     });
     setSelectedEpis([]);
   };
@@ -431,18 +429,6 @@ const Employees = () => {
                           name="cpf"
                           placeholder="000.000.000-00"
                           value={formData.cpf}
-                          onChange={handleChange}
-                          required
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="dataAdmissao">Data de Admissão *</Label>
-                        <Input
-                          id="dataAdmissao"
-                          name="dataAdmissao"
-                          type="date"
-                          value={formData.dataAdmissao}
                           onChange={handleChange}
                           required
                         />

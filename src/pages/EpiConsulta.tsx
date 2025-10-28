@@ -18,6 +18,7 @@ const EpiConsulta = () => {
   const [searchCA, setSearchCA] = useState("");
   const [formData, setFormData] = useState({
     tipoEquipamento: "",
+    ca: "",
     modoUtilizacao: "",
     fabricante: "",
     prazoValidadeCA: "",
@@ -61,6 +62,7 @@ const EpiConsulta = () => {
 
     setFormData({
       tipoEquipamento: "",
+      ca: "",
       modoUtilizacao: "",
       fabricante: "",
       prazoValidadeCA: "",
@@ -230,6 +232,18 @@ const EpiConsulta = () => {
                           name="tipoEquipamento"
                           placeholder="Ex: Capacete, Luvas, Óculos..."
                           value={formData.tipoEquipamento}
+                          onChange={handleChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="ca">Número do CA *</Label>
+                        <Input
+                          id="ca"
+                          name="ca"
+                          placeholder="Ex: 12345"
+                          value={formData.ca}
                           onChange={handleChange}
                           required
                         />

@@ -16,7 +16,7 @@ const Header = () => {
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-hero">
             <Shield className="w-6 h-6 text-primary-foreground" />
           </div>
-          <span className="text-foreground">SafeWork Pro</span>
+          <span className="text-foreground">Security Pro</span>
         </Link>
 
         {/* Desktop Navigation */}
