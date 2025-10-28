@@ -13,7 +13,7 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <nav className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl">
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-hero">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-hero">
             <Shield className="w-6 h-6 text-primary-foreground" />
           </div>
           <span className="text-foreground">Security Pro</span>
