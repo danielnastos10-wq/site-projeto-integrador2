@@ -10,8 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { UserPlus, Search, Shield, User, AlertTriangle, RefreshCw, History } from "lucide-react";
+import { UserPlus, Search, Shield, User, AlertTriangle, RefreshCw, History, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
 
 const Employees = () => {
   const { toast } = useToast();
@@ -51,37 +52,115 @@ const Employees = () => {
   };
 
   // Mock data - em produção viria de um backend
-  const employeesData = [
-    {
-      id: 1,
-      nome: "João Silva",
-      cpf: "123.456.789-00",
-      cargo: "Operador de Máquinas",
-      setor: "Produção",
-      epis: [
-        { tipo: "Capacete de Segurança", ca: "12345", validade: "2025-12-31" },
-        { tipo: "Luvas de Proteção", ca: "67890", validade: "2025-11-15" },
-      ],
-      historicoEpis: [
-        { tipo: "Luvas de Proteção", ca: "11111", dataEntrega: "2024-06-10", dataDevolucao: "2025-10-20", motivo: "Vencimento" },
-        { tipo: "Capacete de Segurança", ca: "22222", dataEntrega: "2024-01-15", dataDevolucao: "2025-09-10", motivo: "Desgaste" },
-      ],
-    },
-    {
-      id: 2,
-      nome: "Maria Santos",
-      cpf: "987.654.321-00",
-      cargo: "Técnica de Segurança",
-      setor: "Segurança do Trabalho",
-      epis: [
-        { tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
-        { tipo: "Protetor Auricular", ca: "98765", validade: "2026-03-10" },
-      ],
-      historicoEpis: [
-        { tipo: "Óculos de Segurança", ca: "33333", dataEntrega: "2024-03-20", dataDevolucao: "2025-05-15", motivo: "Troca preventiva" },
-      ],
-    },
-  ];
+  const employeesData: any[] = [];
+
+  const generateEmployeePDF = (employee: any) => {
+    const doc = new jsPDF();
+    
+    // Título
+    doc.setFontSize(20);
+    doc.text("Security Pro", 105, 20, { align: "center" });
+    
+    doc.setFontSize(16);
+    doc.text("Ficha do Funcionário", 105, 30, { align: "center" });
+    
+    // Linha separadora
+    doc.setLineWidth(0.5);
+    doc.line(20, 35, 190, 35);
+    
+    // Informações do funcionário
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("Dados Pessoais:", 20, 45);
+    
+    doc.setFont("helvetica", "normal");
+    doc.text(`Nome: ${employee.nome}`, 20, 55);
+    doc.text(`CPF: ${employee.cpf}`, 20, 62);
+    doc.text(`Cargo: ${employee.cargo}`, 20, 69);
+    doc.text(`Setor: ${employee.setor}`, 20, 76);
+    
+    // EPIs em uso
+    doc.setFont("helvetica", "bold");
+    doc.text("EPIs em Uso:", 20, 90);
+    
+    doc.setFont("helvetica", "normal");
+    let yPosition = 100;
+    
+    if (employee.epis && employee.epis.length > 0) {
+      employee.epis.forEach((epi: any, index: number) => {
+        const nearExpiry = isEpiNearExpiry(epi.validade);
+        const expired = isEpiExpired(epi.validade);
+        
+        doc.text(`${index + 1}. ${epi.tipo}`, 25, yPosition);
+        doc.text(`   CA: ${epi.ca}`, 25, yPosition + 7);
+        doc.text(`   Validade: ${new Date(epi.validade).toLocaleDateString("pt-BR")}`, 25, yPosition + 14);
+        
+        if (expired) {
+          doc.setTextColor(255, 0, 0);
+          doc.text("   Status: VENCIDO", 25, yPosition + 21);
+          doc.setTextColor(0, 0, 0);
+        } else if (nearExpiry) {
+          doc.setTextColor(255, 165, 0);
+          doc.text("   Status: Próximo ao vencimento", 25, yPosition + 21);
+          doc.setTextColor(0, 0, 0);
+        } else {
+          doc.setTextColor(0, 128, 0);
+          doc.text("   Status: Válido", 25, yPosition + 21);
+          doc.setTextColor(0, 0, 0);
+        }
+        
+        yPosition += 35;
+      });
+    } else {
+      doc.text("Nenhum EPI atribuído", 25, yPosition);
+      yPosition += 20;
+    }
+    
+    // Histórico de EPIs
+    if (employee.historicoEpis && employee.historicoEpis.length > 0) {
+      if (yPosition > 240) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      
+      doc.setFont("helvetica", "bold");
+      doc.text("Histórico de EPIs:", 20, yPosition);
+      yPosition += 10;
+      
+      doc.setFont("helvetica", "normal");
+      employee.historicoEpis.forEach((historico: any, index: number) => {
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 20;
+        }
+        
+        doc.text(`${index + 1}. ${historico.tipo} (CA: ${historico.ca})`, 25, yPosition);
+        doc.text(`   Entrega: ${new Date(historico.dataEntrega).toLocaleDateString("pt-BR")}`, 25, yPosition + 7);
+        doc.text(`   Devolução: ${new Date(historico.dataDevolucao).toLocaleDateString("pt-BR")}`, 25, yPosition + 14);
+        doc.text(`   Motivo: ${historico.motivo}`, 25, yPosition + 21);
+        
+        yPosition += 30;
+      });
+    }
+    
+    // Rodapé
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(10);
+      doc.setTextColor(128, 128, 128);
+      doc.text(
+        `Gerado em: ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR")}`,
+        105,
+        285,
+        { align: "center" }
+      );
+      doc.text(`Página ${i} de ${pageCount}`, 105, 290, { align: "center" });
+    }
+    
+    // Salvar PDF
+    doc.save(`ficha_${employee.nome.replace(/\s+/g, "_")}.pdf`);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,6 +296,14 @@ const Employees = () => {
                             <CardDescription>CPF: {employee.cpf}</CardDescription>
                           </div>
                         </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => generateEmployeePDF(employee)}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          Exportar PDF
+                        </Button>
                       </div>
                     </CardHeader>
                     <CardContent>

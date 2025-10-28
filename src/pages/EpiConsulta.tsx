@@ -26,32 +26,7 @@ const EpiConsulta = () => {
   });
 
   // Mock data - em produção viria de um backend
-  const episData = [
-    {
-      id: 1,
-      tipo: "Capacete de Segurança",
-      ca: "12345",
-      fabricante: "SafetyPro",
-      validade: "2025-12-31",
-      modoUtilizacao: "Usar durante todo o período de trabalho em áreas de risco de impacto.",
-    },
-    {
-      id: 2,
-      tipo: "Luvas de Proteção",
-      ca: "67890",
-      fabricante: "ProtectHands",
-      validade: "2025-08-15",
-      modoUtilizacao: "Utilizar ao manusear materiais cortantes ou quentes.",
-    },
-    {
-      id: 3,
-      tipo: "Óculos de Segurança",
-      ca: "54321",
-      fabricante: "VisionSafe",
-      validade: "2025-06-20",
-      modoUtilizacao: "Usar em ambientes com risco de projeção de partículas.",
-    },
-  ];
+  const episData: any[] = [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
