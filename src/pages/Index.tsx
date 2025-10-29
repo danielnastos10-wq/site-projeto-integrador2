@@ -23,23 +23,6 @@ const Index = () => {
               Controle completo dos equipamentos de proteção individual da sua empresa.
               Segurança, conformidade e eficiência em um único lugar.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
-                variant="secondary"
-                onClick={() => navigate('/')}
-                className="font-semibold"
-              >
-                Fazer Login
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline"
-                className="bg-background/10 hover:bg-background/20 text-primary-foreground border-primary-foreground/30"
-              >
-                Saiba Mais
-              </Button>
-            </div>
           </div>
         </div>
       </section>
