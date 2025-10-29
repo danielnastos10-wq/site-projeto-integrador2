@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LoginDialog from "@/components/LoginDialog";
 import { Shield, Users, BarChart3, HeadphonesIcon, Clock, Mail, Phone } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Index = () => {
-  const [loginOpen, setLoginOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -28,7 +27,7 @@ const Index = () => {
               <Button 
                 size="lg" 
                 variant="secondary"
-                onClick={() => setLoginOpen(true)}
+                onClick={() => navigate('/login')}
                 className="font-semibold"
               >
                 Fazer Login
@@ -152,7 +151,6 @@ const Index = () => {
       </section>
 
       <Footer />
-      <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </div>
   );
 };
