@@ -21,14 +21,14 @@ const Header = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-6">
-          <Link
-            to="/"
-            className={`text-sm font-medium transition-colors hover:text-primary ${
-              isActive("/") ? "text-primary" : "text-muted-foreground"
-            }`}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => window.history.back()}
+            className="text-sm font-medium"
           >
-            Início
-          </Link>
+            Voltar
+          </Button>
           <Link
             to="/epi-consulta"
             className={`text-sm font-medium transition-colors hover:text-primary ${
@@ -65,15 +65,17 @@ const Header = () => {
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
           <div className="container py-4 flex flex-col gap-4">
-            <Link
-              to="/"
-              className={`text-sm font-medium ${
-                isActive("/") ? "text-primary" : "text-muted-foreground"
-              }`}
-              onClick={() => setMobileMenuOpen(false)}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                window.history.back();
+                setMobileMenuOpen(false);
+              }}
+              className="text-sm font-medium w-full justify-start"
             >
-              Início
-            </Link>
+              Voltar
+            </Button>
             <Link
               to="/epi-consulta"
               className={`text-sm font-medium ${

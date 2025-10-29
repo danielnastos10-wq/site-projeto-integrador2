@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,10 +23,10 @@ const Employees = () => {
     cargo: "",
     setor: "",
   });
-  const [selectedEpis, setSelectedEpis] = useState<string[]>([]);
   const [selectedEmployeeForSwap, setSelectedEmployeeForSwap] = useState<number | null>(null);
   const [epiToSwap, setEpiToSwap] = useState<string>("");
   const [newEpiId, setNewEpiId] = useState<string>("");
+  const [employeesData, setEmployeesData] = useState<any[]>([]);
 
   // EPIs disponíveis no sistema
   const episDisponiveis = [
@@ -35,6 +35,14 @@ const Employees = () => {
     { id: "3", tipo: "Óculos de Segurança", ca: "54321", validade: "2025-06-20" },
     { id: "4", tipo: "Protetor Auricular", ca: "98765", validade: "2026-03-10" },
   ];
+
+  // Carregar dados do localStorage ao iniciar
+  useEffect(() => {
+    const savedEmployees = localStorage.getItem("employees");
+    if (savedEmployees) {
+      setEmployeesData(JSON.parse(savedEmployees));
+    }
+  }, []);
 
   // Função para verificar se o EPI está próximo do vencimento (30 dias)
   const isEpiNearExpiry = (validade: string) => {
@@ -51,8 +59,6 @@ const Employees = () => {
     return dataValidade < hoje;
   };
 
-  // Mock data - em produção viria de um backend
-  const employeesData: any[] = [];
 
   const generateEmployeePDF = (employee: any) => {
     const doc = new jsPDF();
@@ -164,25 +170,29 @@ const Employees = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const newEmployee = {
+      id: Date.now(),
+      ...formData,
+      epis: [],
+      historicoEpis: [],
+    };
+
+    const updatedEmployees = [...employeesData, newEmployee];
+    setEmployeesData(updatedEmployees);
+    localStorage.setItem("employees", JSON.stringify(updatedEmployees));
+
     toast({
       title: "Funcionário cadastrado!",
-      description: `Funcionário registrado com ${selectedEpis.length} EPI(s) atribuído(s).`,
+      description: `${formData.nome} foi registrado com sucesso.`,
     });
+    
     setFormData({
       nome: "",
       cpf: "",
       cargo: "",
       setor: "",
     });
-    setSelectedEpis([]);
-  };
-
-  const handleEpiToggle = (epiId: string) => {
-    setSelectedEpis((prev) =>
-      prev.includes(epiId)
-        ? prev.filter((id) => id !== epiId)
-        : [...prev, epiId]
-    );
   };
 
   const handleSwapEpi = () => {
@@ -546,45 +556,6 @@ const Employees = () => {
                       </div>
                     </div>
 
-                    <div className="space-y-4 border-t pt-6">
-                      <div className="flex items-center gap-2 mb-4">
-                        <Shield className="w-5 h-5 text-primary" />
-                        <Label className="text-base font-semibold">Atribuir EPIs</Label>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Selecione os EPIs que serão fornecidos ao funcionário
-                      </p>
-                      <div className="grid gap-3">
-                        {episDisponiveis.map((epi) => (
-                          <div
-                            key={epi.id}
-                            className="flex items-start gap-3 p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
-                          >
-                            <Checkbox
-                              id={`epi-${epi.id}`}
-                              checked={selectedEpis.includes(epi.id)}
-                              onCheckedChange={() => handleEpiToggle(epi.id)}
-                              className="mt-1"
-                            />
-                            <div className="flex-1">
-                              <Label
-                                htmlFor={`epi-${epi.id}`}
-                                className="font-medium cursor-pointer"
-                              >
-                                {epi.tipo}
-                              </Label>
-                              <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
-                                <span>CA: {epi.ca}</span>
-                                <span>•</span>
-                                <span>
-                                  Validade: {new Date(epi.validade).toLocaleDateString("pt-BR")}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
 
                     <div className="flex gap-4 pt-4">
                       <Button type="submit" className="flex-1">
