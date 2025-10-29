@@ -30,7 +30,7 @@ const Login = () => {
       description: "Bem-vindo ao Security Pro.",
     });
     
-    navigate('/');
+    navigate('/home');
   };
 
   return (
@@ -77,7 +77,7 @@ const Login = () => {
               <div className="text-center text-sm text-muted-foreground">
                 <button 
                   type="button"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/home')}
                   className="hover:text-primary transition-colors"
                 >
                   Voltar para o início

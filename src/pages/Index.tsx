@@ -27,7 +27,7 @@ const Index = () => {
               <Button 
                 size="lg" 
                 variant="secondary"
-                onClick={() => navigate('/login')}
+                onClick={() => navigate('/')}
                 className="font-semibold"
               >
                 Fazer Login
