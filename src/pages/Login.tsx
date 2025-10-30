@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Shield } from "lucide-react";
 
-const Login = () => {
+function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { toast } = useToast();
@@ -15,11 +15,11 @@ const Login = () => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !password) {
       toast({
         title: "Erro",
-        description: "Por favor, preencha todos os campos.",
+        description: "Por favor, preencha todos os campos!",
         variant: "destructive",
       });
       return;
@@ -29,7 +29,7 @@ const Login = () => {
       title: "Login realizado!",
       description: "Bem-vindo ao Security Pro.",
     });
-    
+
     navigate('/home');
   };
 
@@ -40,9 +40,9 @@ const Login = () => {
           <CardHeader className="space-y-4 text-center">
             <div className="flex items-center justify-center gap-3 mb-2">
               <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-gradient-hero">
-                <Shield className="w-7 h-7 text-primary-foreground" />
+                <Shield className="w-8 h-8 text-primary-foreground" />
               </div>
-              <span className="font-bold text-2xl">Security Pro</span>
+              <span className="font-bold text-3xl">Security Pro</span>
             </div>
             <CardTitle className="text-2xl">Login</CardTitle>
             <CardDescription>
@@ -58,8 +58,7 @@ const Login = () => {
                   type="email"
                   placeholder="seu@email.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                  onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Senha</Label>
@@ -68,27 +67,19 @@ const Login = () => {
                   type="password"
                   placeholder="••••••••"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                  onChange={(e) => setPassword(e.target.value)} />
               </div>
               <Button type="submit" className="w-full" size="lg">
                 Entrar
               </Button>
-              <div className="text-center text-sm text-muted-foreground">
-                <button 
-                  type="button"
-                  onClick={() => navigate('/home')}
-                  className="hover:text-primary transition-colors"
-                >
-                  Voltar para o início
-                </button>
-              </div>
+
             </form>
           </CardContent>
         </Card>
       </div>
     </div>
   );
-};
+}
 
 export default Login;
+
